@@ -1,0 +1,45 @@
+{
+  "item": {
+    "id": "com.codering.pickup",
+    "restype": "quick_app",
+    "name": "码环",
+    "description": "把手机上的取件码、取餐码、演出票码同步到小米手环，抬腕就能看；点开某一条查看大字码与二维码，店员扫码时伸出手腕即可。\n\n主要功能\n- 自动抓码：监听通知与短信，命中关键词后提取附近的码；覆盖快递（菜鸟驿站、丰巢/快递柜、京东、顺丰、中通、圆通、韵达等）、取餐（美团、饿了么、麦当劳、肯德基、瑞幸、星巴克等）、演出票务（大麦、猫眼、秀动、影城等）。\n- 分类管理：快递 / 取餐 / 演出 / 其他，顶部胶囊切换，可标记已取。\n- 手环详情：大字码 + 本地生成的二维码 + 来源与时间。\n\n使用说明\n本应用为手环端快应用，需配合同包名的手机端一起使用；所有数据仅保存在本机，不联网、不上传。",
+    "preview": [
+      "media/preview/list.png",
+      "media/preview/detail.png"
+    ],
+    "icon": "media/icon.png",
+    "cover": "media/cover.png",
+    "author": [
+      {
+        "name": "王明轩",
+        "bindABAccount": true
+      }
+    ]
+  },
+  "links": [
+    {
+      "title": "GitHub 仓库",
+      "url": "https://github.com/Wmx2013/CodeRing",
+      "icon": "github-logo"
+    }
+  ],
+  "downloads": {
+    "xmb10nfc": {
+      "version": "1.1.0",
+      "file_name": "downloads/com.codering.pickup.release.1.1.0.rpk",
+      "versionCode": 2
+    },
+    "xmb10": {
+      "version": "1.1.0",
+      "file_name": "downloads/com.codering.pickup.release.1.1.0.rpk",
+      "versionCode": 2
+    },
+    "xmb9": {
+      "version": "1.1.0",
+      "file_name": "downloads/com.codering.pickup.release.1.1.0.rpk",
+      "versionCode": 2
+    }
+  },
+  "ext": {}
+}

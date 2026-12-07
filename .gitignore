@@ -10,6 +10,7 @@ dist/
 *.apk
 *.aab
 *.rpk
+!downloads/*.rpk
 
 # 签名：绝对不能提交
 app/signing/
