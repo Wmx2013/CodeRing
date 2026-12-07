@@ -1,0 +1,38 @@
+# 构建产物
+build/
+app/build/
+band-app/build/
+band-app/dist/
+dist/
+.temp_band-app/
+.gradle/
+.kotlin/
+*.apk
+*.aab
+*.rpk
+
+# 签名：绝对不能提交
+app/signing/
+band-app/sign/
+signing.local.properties
+*.jks
+*.keystore
+*.p12
+private.pem
+
+# 官方 SDK（未随仓库分发，自行下载）
+app/libs/*.aar
+
+# 本地环境
+local.properties
+*.iml
+.idea/
+.vscode/
+
+# Node
+node_modules/
+npm-debug.log*
+
+# 系统垃圾
+.DS_Store
+Thumbs.db
