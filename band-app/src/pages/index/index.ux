@@ -1,0 +1,380 @@
+<template>
+  <div class="page">
+
+    <!-- 列表页 -->
+    <div class="wrap" if="{{ !detail }}">
+      <div class="head">
+        <text class="title">码环</text>
+        <text class="status">{{ statusText }}</text>
+      </div>
+
+      <div class="tabs">
+        <text
+          class="tab {{ active === $item.k ? 'tab-on' : '' }}"
+          for="{{ tabs }}"
+          @click="switchTab($item)"
+        >{{ $item.n }}</text>
+      </div>
+
+      <text class="empty" if="{{ empty }}">{{ emptyText }}</text>
+
+      <div class="list" if="{{ !empty }}">
+        <div class="item" for="{{ items }}" @click="openItem($item)">
+          <div class="row">
+            <text class="code">{{ $item.c }}</text>
+            <text class="tag">{{ $item.tag }}</text>
+          </div>
+          <text class="meta">{{ $item.s }}</text>
+        </div>
+      </div>
+
+      <text class="hint" if="{{ !empty }}">点一条看取件码 / 二维码</text>
+    </div>
+
+    <!-- 详情页 -->
+    <div class="detail" if="{{ detail }}">
+      <text class="back" @click="closeDetail">返回</text>
+      <text class="d-tag">{{ curTag }}</text>
+      <text class="d-code">{{ curCode }}</text>
+      <div class="qr-box">
+        <qrcode class="qr" value="{{ qrValue }}"></qrcode>
+      </div>
+      <text class="d-src">{{ curSrc }}</text>
+      <text class="d-used" @click="markUsed">标记已取</text>
+    </div>
+
+  </div>
+</template>
+
+<script>
+const POLL_MS = 700;
+const MAX_PER_TAB = 4;
+
+const TABS = [
+  { k: "all", n: "全部" },
+  { k: "pickup", n: "快递" },
+  { k: "meal", n: "取餐" },
+  { k: "event", n: "演出" },
+  { k: "other", n: "其他" }
+];
+
+function tagOf(kind) {
+  if (kind === "meal") {
+    return "取餐";
+  }
+  if (kind === "event") {
+    return "演出";
+  }
+  if (kind === "pickup") {
+    return "快递";
+  }
+  return "码";
+}
+
+export default {
+  data: {
+    tabs: TABS,
+    active: "all",
+    items: [],
+    empty: true,
+    emptyText: "手机里还没有待取的码",
+    statusText: "连接中",
+    detail: false,
+    curCode: "",
+    curSrc: "",
+    curTag: "",
+    curKey: "",
+    qrValue: ""
+  },
+
+  onInit() {
+    this.all = [];
+    this.lastSig = "";
+    this.timer = null;
+  },
+
+  onReady() {
+    this.hello();
+    this.syncFromApp();
+  },
+
+  onShow() {
+    this.hello();
+    if (this.timer) {
+      clearInterval(this.timer);
+    }
+    this.timer = setInterval(() => {
+      this.syncFromApp();
+    }, POLL_MS);
+  },
+
+  onHide() {
+    if (this.timer) {
+      clearInterval(this.timer);
+      this.timer = null;
+    }
+  },
+
+  onDestroy() {
+    if (this.timer) {
+      clearInterval(this.timer);
+      this.timer = null;
+    }
+  },
+
+  hello() {
+    const def = this.$app && this.$app.$def;
+    if (def && typeof def.send === "function") {
+      def.send({ v: 1, k: "hello", id: "h-" + Date.now() });
+    }
+  },
+
+  syncFromApp() {
+    const def = this.$app && this.$app.$def;
+    if (!def || !def.ring) {
+      this.statusText = "初始化失败";
+      return;
+    }
+    const ring = def.ring;
+
+    const raw = ring.items || [];
+    const list = raw.map((it) => ({
+      i: it.i,
+      c: it.c,
+      s: it.s || "",
+      p: it.p || "other",
+      tag: tagOf(it.p)
+    }));
+
+    if (ring.status && !this.detail && list.length === 0) {
+      this.statusText = ring.status;
+    }
+
+    const sig = list.map((x) => x.i + ":" + x.c).join(",");
+    if (sig !== this.lastSig) {
+      this.lastSig = sig;
+      this.all = list;
+      this.render();
+    }
+  },
+
+  render() {
+    const all = this.all || [];
+    const active = this.active;
+    const mine = (active === "all" ? all : all.filter((x) => x.p === active)).slice(0, MAX_PER_TAB);
+
+    this.items = mine;
+    this.empty = mine.length === 0;
+    this.emptyText = active === "all"
+      ? "手机里还没有待取的码"
+      : "「" + this.tabName(active) + "」这一类还没有码";
+    this.statusText = all.length > 0 ? "共 " + all.length + " 条" : "暂无待取";
+  },
+
+  tabName(kind) {
+    const found = TABS.filter((t) => t.k === kind)[0];
+    return found ? found.n : "其他";
+  },
+
+  switchTab(item) {
+    if (!item || item.k === this.active) {
+      return;
+    }
+    this.active = item.k;
+    this.render();
+  },
+
+  openItem(item) {
+    if (!item) {
+      return;
+    }
+    this.curCode = item.c;
+    this.curSrc = item.s;
+    this.curTag = item.tag;
+    this.curKey = item.i;
+    this.qrValue = item.c;
+    this.detail = true;
+  },
+
+  closeDetail() {
+    this.detail = false;
+    this.render();
+  },
+
+  markUsed() {
+    const def = this.$app && this.$app.$def;
+    if (def && typeof def.send === "function" && this.curKey) {
+      def.send({ v: 1, k: "used", i: this.curKey, id: "u-" + Date.now() });
+    }
+    this.detail = false;
+    this.lastSig = "";
+  }
+};
+</script>
+
+<style>
+.page {
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  background-color: #000000;
+  padding: 30px 10px 8px 10px;
+}
+
+.wrap {
+  flex-direction: column;
+  width: 100%;
+}
+
+.head {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  height: 22px;
+}
+
+.title {
+  font-size: 17px;
+  font-weight: bold;
+  color: #ffffff;
+}
+
+.status {
+  font-size: 11px;
+  color: #8a8f98;
+}
+
+.tabs {
+  flex-direction: row;
+  flex-wrap: wrap;
+  width: 100%;
+  margin-top: 6px;
+  margin-bottom: 4px;
+}
+
+.tab {
+  height: 26px;
+  line-height: 26px;
+  padding: 0 10px;
+  margin: 0 5px 6px 0;
+  font-size: 12px;
+  color: #9aa0a6;
+  border-radius: 13px;
+  background-color: #17191d;
+}
+
+.tab-on {
+  color: #ffffff;
+  background-color: #1f6feb;
+}
+
+.list {
+  flex-direction: column;
+  width: 100%;
+}
+
+.item {
+  flex-direction: column;
+  width: 100%;
+  padding: 7px 10px;
+  margin-bottom: 6px;
+  border-radius: 12px;
+  background-color: #1b1d21;
+}
+
+.row {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.code {
+  font-size: 24px;
+  font-weight: bold;
+  color: #ffffff;
+}
+
+.tag {
+  font-size: 10px;
+  color: #7fb2ff;
+}
+
+.meta {
+  font-size: 11px;
+  color: #8a8f98;
+  margin-top: 1px;
+}
+
+.empty {
+  font-size: 13px;
+  color: #8a8f98;
+  margin-top: 30px;
+  text-align: center;
+}
+
+.hint {
+  font-size: 10px;
+  color: #5c6169;
+  margin-top: 2px;
+  text-align: center;
+}
+
+.detail {
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.back {
+  align-self: flex-start;
+  width: 100%;
+  text-align: left;
+  font-size: 13px;
+  color: #7fb2ff;
+  height: 20px;
+}
+
+.d-tag {
+  font-size: 11px;
+  color: #7fb2ff;
+  margin-top: 2px;
+}
+
+.d-code {
+  font-size: 27px;
+  font-weight: bold;
+  color: #ffffff;
+  margin-top: 2px;
+}
+
+.qr-box {
+  width: 148px;
+  height: 148px;
+  margin-top: 8px;
+  background-color: #ffffff;
+  border-radius: 8px;
+  align-items: center;
+  justify-content: center;
+}
+
+.qr {
+  width: 140px;
+  height: 140px;
+}
+
+.d-src {
+  font-size: 11px;
+  color: #8a8f98;
+  margin-top: 6px;
+}
+
+.d-used {
+  font-size: 12px;
+  color: #ffffff;
+  background-color: #1f6feb;
+  border-radius: 14px;
+  padding: 6px 18px;
+  margin-top: 10px;
+}
+</style>
