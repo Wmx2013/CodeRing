@@ -1,0 +1,88 @@
+<script>
+// 手环端与手机端的唯一通道：官方 interconnect（与手机端同包名、同签名）。
+// 页面只读这里的 ring 对象，不直接碰连接，避免生命周期里重复注册回调。
+export default {
+  ring: {
+    items: [],
+    count: 0,
+    status: "启动中"
+  },
+  conn: null,
+  ready: false,
+  lastIds: "",
+
+  onCreate() {
+    try {
+      const interconnect = require("@system.interconnect");
+      const conn = interconnect.instance();
+      this.conn = conn;
+
+      conn.onmessage = (event) => {
+        try {
+          const raw = event && event.data !== undefined ? event.data : event;
+          let msg = raw;
+          if (typeof raw === "string") {
+            msg = JSON.parse(raw);
+          }
+          this.handle(msg);
+        } catch (err) {
+          this.ring.status = "数据解析失败";
+        }
+      };
+      conn.onopen = () => {
+        this.ring.status = "已连接";
+      };
+      conn.onclose = () => {
+        this.ring.status = "连接已断开";
+      };
+      conn.onerror = () => {
+        this.ring.status = "连接出错";
+      };
+
+      this.ready = true;
+      this.ring.status = "连接中";
+    } catch (err) {
+      this.ready = false;
+      this.ring.status = "宿主不支持";
+    }
+  },
+
+  handle(msg) {
+    if (!msg || typeof msg !== "object") {
+      return;
+    }
+    if (msg.k === "state") {
+      const list = Array.isArray(msg.items) ? msg.items : [];
+      this.ring.items = list;
+      this.ring.count = typeof msg.n === "number" ? msg.n : list.length;
+      this.ring.status = "已同步";
+      const ids = list.map((it) => it.i).join(",");
+      if (ids && ids !== this.lastIds) {
+        this.lastIds = ids;
+        try {
+          const vibrator = require("@system.vibrator");
+          vibrator.vibrate({ mode: "short" });
+        } catch (e) {
+          // 震动失败不影响显示
+        }
+      }
+    }
+  },
+
+  // 发给手机：hello / used / del
+  send(obj) {
+    if (!this.conn) {
+      return;
+    }
+    try {
+      this.conn.send({
+        data: JSON.stringify(obj),
+        success() {},
+        fail() {}
+      });
+    } catch (err) {
+      this.ring.status = "发送失败";
+    }
+  }
+};
+</script>
