@@ -33,7 +33,7 @@ internal object Json {
     }
 
     fun quote(s: String): String {
-        val sb = StringBuilder("\\"")
+        val sb = StringBuilder("\"")
         for (c in s) {
             when (c) {
                 '"' -> sb.append("\\\"")
