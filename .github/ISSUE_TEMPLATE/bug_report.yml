@@ -1,0 +1,73 @@
+name: 问题反馈
+description: 抓不到码、手环收不到、装不上——选这个
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提 issue 前先看一遍 [排错表](https://github.com/Wmx2013/CodeRing/blob/main/docs/INSTALL.md#4-排错表)，大多数「手环没反应」都是签名或包名不一致。
+  - type: textarea
+    id: what
+    attributes:
+      label: 现象
+      description: 具体发生了什么，哪一步不对
+      placeholder: 手机显示「已发送，等待手环回执」，但手环列表一直是空的
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 手机收到菜鸟驿站通知
+        2. 打开码环，列表出现码
+        3. 打开手环端，显示「手机里还没有待取的码」
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: 手机型号与系统
+      placeholder: 小米 15 / HyperOS 3.0.2
+    validations:
+      required: true
+  - type: input
+    id: band
+    attributes:
+      label: 手环型号与固件
+      placeholder: 小米手环 10 NFC / 系统 3.x
+    validations:
+      required: true
+  - type: input
+    id: build
+    attributes:
+      label: 两端版本
+      description: 见 APK 文件名与手环应用列表里的版本号
+      placeholder: APK 1.1.0 / RPK 1.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: signed
+    attributes:
+      label: 两端是否用同一套签名构建
+      options:
+        - 是，都用 scripts/gen-signing.sh 生成的那一套
+        - 不是 / 不确定
+        - 用的是 Release 里下载的现成包
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: 日志或原始文案（可选）
+      description: 抓不到码时，把那条通知/短信的完整文字贴上来（手机号、姓名请打码）
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 自检
+      options:
+        - label: 已确认包名为 com.codering.pickup
+        - label: 已给码环与小米运动健康开自启动 + 无限制省电
+        - label: 已授权通知使用权

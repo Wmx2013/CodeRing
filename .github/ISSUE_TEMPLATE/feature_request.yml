@@ -1,0 +1,34 @@
+name: 功能建议
+description: 新分类、新的抓码来源、界面改进
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: wish
+    attributes:
+      label: 想要什么
+      placeholder: 希望支持「停车场缴费码」
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: 使用场景
+      placeholder: 商场停车缴费后会给一个六位数待缴码
+  - type: dropdown
+    id: scope
+    attributes:
+      label: 涉及哪一端
+      options:
+        - 手机端（抓码、分类、界面）
+        - 手环端（列表、详情、二维码）
+        - 两端都要改
+        - 不确定
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: 样例文案（可选）
+      description: 若是新的抓码来源，给一条脱敏后的真实通知/短信文字
+      render: text
